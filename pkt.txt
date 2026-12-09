@@ -1,0 +1,151 @@
+
+============================================================
+PACKET TRACER - TWO ROUTER RIP V2 CONFIGURATION
+TOPOLOGY:
+PC0 -- Router0 -- Router1 -- PC1
+============================================================
+
+
+########################
+# PC0 CONFIGURATION
+# Desktop > IP Configuration > Static
+########################
+
+IP Address:      192.168.1.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.1.1
+
+
+########################
+# ROUTER0 CONFIGURATION
+# Router0 > CLI
+########################
+
+enable
+configure terminal
+hostname Router0
+
+! Configure LAN interface connected to PC0
+interface gigabitEthernet 0/0
+ip address 192.168.1.1 255.255.255.0
+no shutdown
+exit
+
+! Configure interface connected to Router1
+interface gigabitEthernet 0/1
+ip address 10.0.0.1 255.255.255.0
+no shutdown
+exit
+
+! Configure RIP version 2 routing
+router rip
+version 2
+no auto-summary
+network 192.168.1.0
+network 10.0.0.0
+exit
+
+end
+write memory
+
+
+########################
+# ROUTER1 CONFIGURATION
+# Router1 > CLI
+########################
+
+enable
+configure terminal
+hostname Router1
+
+! Configure LAN interface connected to PC1
+interface gigabitEthernet 0/0
+ip address 192.168.2.1 255.255.255.0
+no shutdown
+exit
+
+! Configure interface connected to Router0
+interface gigabitEthernet 0/1
+ip address 10.0.0.2 255.255.255.0
+no shutdown
+exit
+
+! Configure RIP version 2 routing
+router rip
+version 2
+no auto-summary
+network 192.168.2.0
+network 10.0.0.0
+exit
+
+end
+write memory
+
+
+########################
+# PC1 CONFIGURATION
+# Desktop > IP Configuration > Static
+########################
+
+IP Address:      192.168.2.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.2.1
+
+
+########################
+# ROUTER0 VERIFICATION
+# Router0 > CLI
+########################
+
+enable
+show ip interface brief
+show ip route
+show ip protocols
+
+
+########################
+# ROUTER1 VERIFICATION
+# Router1 > CLI
+########################
+
+enable
+show ip interface brief
+show ip route
+show ip protocols
+
+
+########################
+# PC0 CONNECTIVITY TEST
+# PC0 > Desktop > Command Prompt
+########################
+
+ping 192.168.1.1
+ping 10.0.0.2
+ping 192.168.2.1
+ping 192.168.2.2
+
+
+########################
+# PC1 CONNECTIVITY TEST
+# PC1 > Desktop > Command Prompt
+########################
+
+ping 192.168.2.1
+ping 10.0.0.1
+ping 192.168.1.1
+ping 192.168.1.2
+
+
+########################
+# EXPECTED RESULT
+########################
+
+! Router0 should learn:
+! R 192.168.2.0/24
+
+! Router1 should learn:
+! R 192.168.1.0/24
+
+! PC0 should successfully ping PC1.
+! PC1 should successfully ping PC0.
+============================================================
